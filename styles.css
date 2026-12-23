@@ -440,7 +440,7 @@ h2.mid {
   margin-top: 28px;
 }
 
-.swipe-hint,
+.slider-bar,
 .swipe-dots {
   display: none;
 }
@@ -784,19 +784,54 @@ h2.mid {
     text-align: left;
   }
 
-  .swipe-hint {
+  .slider-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-top: 16px;
-    font-size: 12px;
-    letter-spacing: 0.6px;
-    text-transform: uppercase;
+    margin-top: 18px;
+  }
+
+  .slider-counter {
+    font-family: Anton, sans-serif;
+    font-size: 18px;
+    letter-spacing: 0.8px;
     color: #9AA0AC;
   }
 
-  .swipe-hint .accent {
-    font-weight: 600;
+  .slider-counter b {
+    font-weight: 400;
+    color: #FF5C39;
+  }
+
+  .slider-arrows {
+    display: flex;
+    gap: 8px;
+  }
+
+  .slider-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid #2A2E38;
+    background: #15171C;
+    color: #F4F4F1;
+    font-size: 18px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+  }
+
+  .slider-btn:hover:not(:disabled) {
+    border-color: #FF5C39;
+    color: #FF5C39;
+  }
+
+  .slider-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
   }
 
   .grid {
@@ -806,13 +841,12 @@ h2.mid {
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x mandatory;
-    scroll-padding-left: 16px;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
     touch-action: pan-x pan-y;
-    gap: 14px;
-    margin: 12px -16px 0;
-    padding: 0 16px 8px;
+    gap: 0;
+    margin: 14px 0 0;
+    padding: 0;
     scrollbar-width: none;
   }
 
@@ -821,17 +855,25 @@ h2.mid {
   }
 
   .grid .card {
-    flex: 0 0 76%;
-    max-width: 280px;
-    scroll-snap-align: start;
+    flex: 0 0 100%;
+    width: 100%;
+    align-items: center;
+    scroll-snap-align: center;
     scroll-snap-stop: always;
+  }
+
+  .grid .card video,
+  .grid .card .t,
+  .grid .card .m {
+    width: 100%;
+    max-width: 340px;
   }
 
   .swipe-dots {
     display: flex;
     justify-content: center;
     gap: 8px;
-    margin-top: 14px;
+    margin-top: 16px;
   }
 
   .swipe-dot {

@@ -88,9 +88,12 @@ function render() {
           <span>${g.viewsNote}</span>
         </div>
       </div>
-      <div class="swipe-hint" aria-hidden="true">
-        <span>Swipe left or right</span>
-        <span class="accent">← →</span>
+      <div class="slider-bar">
+        <span class="slider-counter"><b>1</b> / ${g.items.length}</span>
+        <div class="slider-arrows">
+          <button type="button" class="slider-btn prev" aria-label="Previous reel" disabled>←</button>
+          <button type="button" class="slider-btn next" aria-label="Next reel"${g.items.length <= 1 ? ' disabled' : ''}>→</button>
+        </div>
       </div>
       <div class="grid">
         ${g.items
@@ -116,24 +119,33 @@ function render() {
     const grid = wrap.querySelector('.grid');
     const cards = Array.from(grid.querySelectorAll('.card'));
     const dots = Array.from(wrap.querySelectorAll('.swipe-dot'));
+    const counterEl = wrap.querySelector('.slider-counter');
+    const prevBtn = wrap.querySelector('.slider-btn.prev');
+    const nextBtn = wrap.querySelector('.slider-btn.next');
+    let activeIdx = 0;
 
-    const updateActiveDot = () => {
-      if (!cards.length) return;
-      let closestIdx = 0;
-      if (grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 4) {
-        closestIdx = cards.length - 1;
-      } else {
-        const targetLeft = grid.getBoundingClientRect().left + 16;
-        let minDist = Infinity;
-        cards.forEach((card, idx) => {
-          const dist = Math.abs(card.getBoundingClientRect().left - targetLeft);
-          if (dist < minDist) {
-            minDist = dist;
-            closestIdx = idx;
-          }
-        });
+    const syncSliderState = (idx) => {
+      if (idx !== activeIdx) {
+        const prevVideo = cards[activeIdx] && cards[activeIdx].querySelector('video');
+        if (prevVideo && !prevVideo.paused) prevVideo.pause();
+        activeIdx = idx;
       }
-      dots.forEach((dot, idx) => dot.classList.toggle('on', idx === closestIdx));
+      counterEl.innerHTML = `<b>${activeIdx + 1}</b> / ${cards.length}`;
+      prevBtn.disabled = activeIdx === 0;
+      nextBtn.disabled = activeIdx === cards.length - 1;
+      dots.forEach((dot, i) => dot.classList.toggle('on', i === activeIdx));
+    };
+
+    const goToSlide = (idx) => {
+      const clamped = Math.max(0, Math.min(cards.length - 1, idx));
+      grid.scrollTo({ left: clamped * grid.clientWidth, behavior: 'smooth' });
+      syncSliderState(clamped);
+    };
+
+    const updateFromScroll = () => {
+      if (!cards.length || !grid.clientWidth) return;
+      const idx = Math.round(grid.scrollLeft / grid.clientWidth);
+      syncSliderState(Math.max(0, Math.min(cards.length - 1, idx)));
     };
 
     let rafId = 0;
@@ -143,17 +155,15 @@ function render() {
         if (rafId) return;
         rafId = requestAnimationFrame(() => {
           rafId = 0;
-          updateActiveDot();
+          updateFromScroll();
         });
       },
       { passive: true }
     );
 
-    dots.forEach((dot, idx) => {
-      dot.addEventListener('click', () => {
-        grid.scrollTo({ left: Math.max(0, cards[idx].offsetLeft - 16), behavior: 'smooth' });
-      });
-    });
+    prevBtn.addEventListener('click', () => goToSlide(activeIdx - 1));
+    nextBtn.addEventListener('click', () => goToSlide(activeIdx + 1));
+    dots.forEach((dot, idx) => dot.addEventListener('click', () => goToSlide(idx)));
 
     groupsEl.appendChild(wrap);
   });
