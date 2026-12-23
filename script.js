@@ -88,6 +88,10 @@ function render() {
           <span>${g.viewsNote}</span>
         </div>
       </div>
+      <div class="swipe-hint" aria-hidden="true">
+        <span>Swipe left or right</span>
+        <span class="accent">← →</span>
+      </div>
       <div class="grid">
         ${g.items
           .map(
@@ -99,7 +103,58 @@ function render() {
         </div>`
           )
           .join('')}
+      </div>
+      <div class="swipe-dots" aria-label="${g.name} slide indicators">
+        ${g.items
+          .map(
+            (_, idx) =>
+              `<button type="button" class="swipe-dot${idx === 0 ? ' on' : ''}" aria-label="Go to reel ${idx + 1}" data-index="${idx}"></button>`
+          )
+          .join('')}
       </div>`;
+
+    const grid = wrap.querySelector('.grid');
+    const cards = Array.from(grid.querySelectorAll('.card'));
+    const dots = Array.from(wrap.querySelectorAll('.swipe-dot'));
+
+    const updateActiveDot = () => {
+      if (!cards.length) return;
+      let closestIdx = 0;
+      if (grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 4) {
+        closestIdx = cards.length - 1;
+      } else {
+        const targetLeft = grid.getBoundingClientRect().left + 16;
+        let minDist = Infinity;
+        cards.forEach((card, idx) => {
+          const dist = Math.abs(card.getBoundingClientRect().left - targetLeft);
+          if (dist < minDist) {
+            minDist = dist;
+            closestIdx = idx;
+          }
+        });
+      }
+      dots.forEach((dot, idx) => dot.classList.toggle('on', idx === closestIdx));
+    };
+
+    let rafId = 0;
+    grid.addEventListener(
+      'scroll',
+      () => {
+        if (rafId) return;
+        rafId = requestAnimationFrame(() => {
+          rafId = 0;
+          updateActiveDot();
+        });
+      },
+      { passive: true }
+    );
+
+    dots.forEach((dot, idx) => {
+      dot.addEventListener('click', () => {
+        grid.scrollTo({ left: Math.max(0, cards[idx].offsetLeft - 16), behavior: 'smooth' });
+      });
+    });
+
     groupsEl.appendChild(wrap);
   });
 }

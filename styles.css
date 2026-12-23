@@ -440,6 +440,11 @@ h2.mid {
   margin-top: 28px;
 }
 
+.swipe-hint,
+.swipe-dots {
+  display: none;
+}
+
 .card {
   min-width: 0;
   display: flex;
@@ -777,6 +782,72 @@ h2.mid {
 
   .group .views {
     text-align: left;
+  }
+
+  .swipe-hint {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+    font-size: 12px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: #9AA0AC;
+  }
+
+  .swipe-hint .accent {
+    font-weight: 600;
+  }
+
+  .grid {
+    position: relative;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: 16px;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
+    gap: 14px;
+    margin: 12px -16px 0;
+    padding: 0 16px 8px;
+    scrollbar-width: none;
+  }
+
+  .grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .grid .card {
+    flex: 0 0 76%;
+    max-width: 280px;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .swipe-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .swipe-dot {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: #2A2E38;
+    cursor: pointer;
+    transition: width 0.2s ease, background 0.2s ease;
+  }
+
+  .swipe-dot.on {
+    width: 22px;
+    background: #FF5C39;
   }
 
   .philo-panel {
